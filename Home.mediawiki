@@ -2,7 +2,9 @@
 Comp_d is an SLR/LALR/LR(1) parser generator that can be calculated at the compile time.
 
 == Quick Start ==
-To use comp_d in your project, copy the entire folder "source/comp_d" and just write <code>import comp_d;</code> This library is published under the [http://github.com/marx-saul/Comp_d/blob/master/LICENSE.txt Boost Software License version 1.0].
+To use comp_d in your project, copy the entire folder [https://github.com/marx-saul/Comp_d/tree/master/source source/comp_d] and just write <code>import comp_d;</code>
+
+This library is published under the [http://github.com/marx-saul/Comp_d/blob/master/LICENSE.txt Boost Software License version 1.0].
 
 == Usage ==
 === Statically Generating LR parser ===
@@ -65,6 +67,7 @@ import std.stdio: writeln;
 enum : Symbol {
     S, L, R, eq, star, id
 }
+// this is LALR(1), but not SLR(1).
 static const grammar_info = new GrammarInfo(grammar(
     rule(S, L, eq, R),
     rule(S, R),
@@ -77,3 +80,6 @@ void main() {
     showSLRtableInfo(grammar_info);
 }
 </source>
+
+== Examples ==
+*[https://github.com/marx-saul/Comp_d/blob/master/source/example/expression.d expression.d] is an expression calculator. Copy [https://github.com/marx-saul/Comp_d/commit/f29710e89cbc783d7ec2767b7e0e8c429d1cad0a#diff-9db16cfc9fc4d07fdef63c549bacac20 this main function] and it parses expression from stdin.
