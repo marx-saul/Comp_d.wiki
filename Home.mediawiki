@@ -21,12 +21,9 @@ enum : Symbol {
 // This grammar accepts sequences of a, sequences of b, and empty sequence.
 // 'a' is left associative, 'b' is right associative.
 static const grammar_info1 = new GrammarInfo(grammar(   // declare by static const
-    rule(Start, A),
-    rule(Start, B),
-    rule(A, A, a),
-    rule(A, empty_),
-    rule(B, b, B),
-    rule(B, b),
+    rule(Start, A), rule(Start, B),
+    rule(A, A, a), rule(A, empty_),
+    rule(B, b, B), rule(B, b),
 ));
 alias parser1 = injectParser!(grammar_info1, "SLR",
     {writeln("accept!");},
@@ -37,9 +34,7 @@ alias parser1 = injectParser!(grammar_info1, "SLR",
 
 // Function 'parse' takes any InputRange of Symbol type.
 assert (parser1.parse([a, b, a]) == 1);    // error
-writeln();
 assert (parser1.parse([b]) == 0);          // accept
-writeln();
 assert (parser1.parse!(Symbol[])([]) == 0);         // accept
 
 // Regarding 'a' as '(' and 'b' as ')' makes sence of this grammar.
@@ -60,7 +55,7 @@ Sometimes <code>injectParser</code> template gives you a message: "Conflicting o
 
 Then you can use <code>showSLRtableInfo(GrammarInfo)</code> to see where the conflicting occurs.
 
-'''Code Example 1''':
+'''Code Example 2''':
 <source lang="d">
 import comp_d;
 import std.stdio: writeln;
@@ -82,4 +77,17 @@ void main() {
 </source>
 
 == Examples ==
-*[https://github.com/marx-saul/Comp_d/blob/master/source/example/expression.d expression.d] is an expression calculator. Copy [https://github.com/marx-saul/Comp_d/commit/f29710e89cbc783d7ec2767b7e0e8c429d1cad0a#diff-9db16cfc9fc4d07fdef63c549bacac20 this main function] and it parses expression from stdin.
+*[https://github.com/marx-saul/Comp_d/blob/master/source/example/expression.d expression.d] is an expression calculator. You can copy the code below : 
+<source lang="d">
+import std.stdio;
+import example;
+void main() {
+    static assert (eval("26 - (32*2 - 23)") == -15);
+    writeln("Write expressions. 'exit' to end.");
+    while (true) {
+        auto str = readln();
+        if (str == "exit\n") break;
+        else writeln(" = ", eval(str));
+    }
+}
+</source>
