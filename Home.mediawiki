@@ -14,48 +14,76 @@ If you wish to generate the parser by CTFE, you can use template <code>comp_d.in
 <source lang="d">
 import comp_d;
 import std.stdio: writeln;
-// Symbol type required. 
-enum : Symbol {
-    Start, A, B, a, b
+void main() {
+    // Symbol type required. 
+    enum : Symbol {
+        S, A, B, a, b
+    }
+    // define a grammar by static const GrammarInfo.
+    static const grammar_info1 = new GrammarInfo([
+        rule(S, A), rule(S, B),
+        rule(A, A, a), rule(A, empty_),
+        rule(B, b, B), rule(B, b),
+    ]);
+    // statically calculate SLR table for the grammar.
+    alias parser1 = injectParser!(grammar_info1, "SLR",
+        {writeln("accept!\n");},
+        (x) {writeln("reduce by rule No.", x);},
+        (x) {writeln("error! state No.", x, "\n");},
+        { writeln("shift"); }
+    );
+    assert (parser1.parse([a, b, a]) == 1);     // error
+    assert (parser1.parse([b]) == 0);           // accept
+    assert (parser1.parse!(Symbol[])([]) == 0); // accept
 }
-// This grammar accepts sequences of a, sequences of b, and empty sequence.
-// 'a' is left associative, 'b' is right associative.
-static const grammar_info1 = new GrammarInfo(grammar(   // declare by static const
-    rule(Start, A), rule(Start, B),
-    rule(A, A, a), rule(A, empty_),
-    rule(B, b, B), rule(B, b),
-));
-alias parser1 = injectParser!(grammar_info1, "SLR",
-    {writeln("accept!");},
-    (x) {writeln("reduce by rule No.", x);},
-    (x) {writeln("error! state No.", x);},
-    {writeln("shift");}
-);
-
-// Function 'parse' takes any InputRange of Symbol type.
-assert (parser1.parse([a, b, a]) == 1);    // error
-assert (parser1.parse([b]) == 0);          // accept
-assert (parser1.parse!(Symbol[])([]) == 0);         // accept
-
-// Regarding 'a' as '(' and 'b' as ')' makes sence of this grammar.
-static const grammar_info2 = new GrammarInfo(grammar(
-    rule(Start, a, Start, b, Start),
-    rule(Start, empty_),
-));
-alias parser2 = injectParser!(grammar_info2, "SLR");
-
-// You can also parse statically.
-static assert (parser2.parse!(Symbol[])([]) == 0);  // accept
-static assert (parser2.parse([a,a,a,b,b,a,b,b]) == 0);   // accpet
-static assert (parser2.parse([a,a,a,b,b,a,b]) == 1);     // error
 </source>
+
+You first have to define a grammar using <code>GrammarInfo</code>. This class is necessary for calculating LR tables.
+
+Function <code>injectParser!( /* grammars... */ ).parse</code> takes any <code>InputRange</code> of <code>Symbol</code> type.
+
+'''Code Example 2'''
+<source lang="d">
+import comp_d;
+import std.stdio: writeln;
+void main() {
+    alias grammar2 = defineGrammar!(`
+        S :
+        @one_step
+            S l S r,
+        @empty
+            empty,
+        ;
+    `);
+    static const left = grammar2.numberOf("l"), right = grammar2.numberOf("r");
+    
+    alias parser2 = injectParser!(grammar2.grammar_info, "SLR");
+    static assert (parser2.parse([left, left, right, left, right, right]) == 0);    // accept
+    static assert (parser2.parse([left, left, right, left, right]) == 1);           // error
+    static assert (parser2.parse([right, left]) == 1);                              // error
+    static assert (parser2.parse!(Symbol[])([]) == 0);                              // accept
+    
+    int pair_num;
+    alias parser2_2 = injectParser!(grammar2.grammar_info, "SLR",
+        { /* accept */ },
+        (x) { if (grammar2.labelOf(x) == "one_step") {pair_num++;} },  // reduce
+        (x) { /* error */ }
+    );
+    parser2_2.parse([left, left, right, left, left, left, right, right, right, right]);
+    assert (pair_num == 5);
+}
+</source>
+
+You can also use <code>defineGrammar</code> template to define grammar by the BNF-like DSL. [[DSL|More...]]
+
+As well as calculating LR table, parsing can also be done at the compile time. 
 
 === See LR Table ===
 Sometimes <code>injectParser</code> template gives you a message: "Conflicting occurs."
 
 Then you can use <code>showSLRtableInfo(GrammarInfo)</code> to see where the conflicting occurs.
 
-'''Code Example 2''':
+'''Code Example 3''':
 <source lang="d">
 import comp_d;
 import std.stdio: writeln;
@@ -63,16 +91,17 @@ enum : Symbol {
     S, L, R, eq, star, id
 }
 // this is LALR(1), but not SLR(1).
-static const grammar_info = new GrammarInfo(grammar(
+static const grammar_info = new GrammarInfo([
     rule(S, L, eq, R),
     rule(S, R),
     rule(L, star, R),
     rule(L, id),
     rule(R, L),
-), ["S", "L", "R", "=", "*", "id"]);
+], ["S", "L", "R", "=", "*", "id"]);
 
 void main() {
     showSLRtableInfo(grammar_info);
+    //showLALRtableInfo(grammar_info);   // this solves the confliction.
 }
 </source>
 
