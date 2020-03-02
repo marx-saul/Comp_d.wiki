@@ -128,9 +128,7 @@ void main() {
 ; LR table
 *[[LRTable]] (class)
 *[[LRTable|LRTableInfo]] (class)
-*[[SLRtableInfo]] (function)
-*[[LALRtableInfo]] (function)
-*[[LRtableInfo]] (function)
+*[[tableInfo|SLRtableInfo]] / [[tableInfo|LALRtableInfo]] / [[tableInfo|LRtableInfo]] (function)
 ; parser
 * [[injectParser]] (template)
 * [[Parser]] (class)
