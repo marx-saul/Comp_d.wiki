@@ -8,7 +8,7 @@ This library is published under the [http://github.com/marx-saul/Comp_d/blob/mas
 
 == Usage ==
 === Statically Generating LR parser ===
-If you wish to generate the parser by CTFE, you can use template <code>comp_d.inject.injectParser</code>.
+If you wish to generate the parser by CTFE, you can use template <code>comp_d.inject.injectParser</code>. [[injectParser|More...]]
 
 '''Code Example 1''':
 <source lang="d">
@@ -120,3 +120,17 @@ void main() {
     }
 }
 </source>
+
+== Tool List ==
+; grammar
+*[[DSL|defineGrammar]] (template)
+*[[GrammarInfo]] (class)
+; LR table
+*[[LRTable]] (class)
+*[[LRTable|LRTableInfo]] (class)
+*[[SLRtableInfo]] (function)
+*[[LALRtableInfo]] (function)
+*[[LRtableInfo]] (function)
+; parser
+* [[injectParser]] (template)
+* [[Parser]] (class)
