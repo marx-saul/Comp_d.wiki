@@ -4,6 +4,8 @@ Comp_d is an SLR/LALR/LR(1) parser generator that can be calculated at the compi
 == Quick Start ==
 To use comp_d in your project, copy the entire folder [https://github.com/marx-saul/Comp_d/tree/master/source source/comp_d] and just write <code>import comp_d;</code>
 
+Or if you are using dub, run <code>dub add comp_d</code> in the root directory.
+
 This library is published under the [http://github.com/marx-saul/Comp_d/blob/master/LICENSE.txt Boost Software License version 1.0].
 
 == Usage ==
@@ -106,7 +108,7 @@ void main() {
 </source>
 
 == Examples ==
-*[https://github.com/marx-saul/Comp_d/blob/master/source/example/expression.d expression.d] is an expression calculator. You can copy the code below : 
+*[https://github.com/marx-saul/Comp_d/blob/master/example/source/expression.d expression.d] is an expression calculator. You can copy the code below : 
 <source lang="d">
 import std.stdio;
 import example;
@@ -123,8 +125,8 @@ void main() {
 
 == Tool List ==
 ; grammar
-*[[DSL|defineGrammar]] (template)
 *[[GrammarInfo]] (class)
+*[[DSL|defineGrammar]] (template)
 ; LR table
 *[[LRTable]] (class)
 *[[LRTable|LRTableInfo]] (class)
