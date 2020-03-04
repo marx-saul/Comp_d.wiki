@@ -1,0 +1,27 @@
+== <code>GrammarInfo</code> class ==
+<code>comp_d</code> carries data of context-free grammar via the class <code>GrammarInfo.</code>
+
+<br/>
+Signature of the constructor is:
+
+<source lang="d">this(Grammar g, string[] snd = [], string[] rl = [], bool augment = true)</source>
+
+The 0-th element of <code>g</code> is regarded as the starting rule.
+
+<code>Grammar</code> is defined as an alias of <code>Rule[]</code> and <code>Rule</code> is an alias of <code>Tuple!(Symbol, "lhs", Symbol[], "rhs")</code>. 
+
+To write a literal of <code>Rule</code>, you can use template <code>rule(args...)</code>. The first argument is meant to be lhs and others rhs.
+
+<code>snd</code> is the strings of symbol names, <code>rl</code> is the labels of each rules in the grammar, and if <code>augement</code> is true, constructor will add a new rule <code>S' -> S</code>.
+<br/>
+
+If you wish to generate parser at compile time, you have to declare a grammar by <code>static const</code>.
+
+'''Example'''
+<source lang="d">
+enum : Symbol { S, left, right }    // S = 0L, left = 1L, right = 2L
+static const grammar_info = new GrammarInfo([
+    rule(S, S, left, S, right),
+    rule(S, empty_),            // 'empty_' is a special symbol that stands for empty sequence
+], ["S", "(", ")"]);            // 'left' and 'right' are supposed to be parenthesis.
+</source>
