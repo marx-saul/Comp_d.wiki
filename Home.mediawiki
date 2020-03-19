@@ -1,5 +1,5 @@
 == About ==
-Comp_d is an SLR/LALR/LR(1) parser generator that can be calculated at the compile time.
+comp_d is an SLR/LALR/LR(1) parser generator that can be calculated at the compile time.
 
 == Quick Start ==
 To use comp_d in your project, copy the entire folder [https://github.com/marx-saul/Comp_d/tree/master/source source/comp_d] and just write <code>import comp_d;</code>
@@ -9,7 +9,10 @@ Or if you are using dub, run <code>dub add comp_d</code> in the root directory.
 This library is published under the [http://github.com/marx-saul/Comp_d/blob/master/LICENSE.txt Boost Software License version 1.0].
 
 == Usage ==
+These examples are written with comp_d v0.4.0.
 === Statically Generating LR parser ===
+To define grammar, you can use [[DSL]].
+
 If you wish to generate the parser by CTFE, you can use template <code>comp_d.inject.injectParser</code>. [[injectParser|More...]]
 
 '''Code Example 1''':
@@ -17,66 +20,32 @@ If you wish to generate the parser by CTFE, you can use template <code>comp_d.in
 import comp_d;
 import std.stdio: writeln;
 void main() {
-    // Symbol type required. 
-    enum : Symbol {
-        S, A, B, a, b
-    }
-    // define a grammar by static const GrammarInfo.
-    static const grammar_info1 = new GrammarInfo([
-        rule(S, A), rule(S, B),
-        rule(A, A, a), rule(A, empty_),
-        rule(B, b, B), rule(B, b),
-    ]);
-    // statically calculate SLR table for the grammar.
-    alias parser1 = injectParser!(grammar_info1, "SLR",
-        {writeln("accept!\n");},
-        (x) {writeln("reduce by rule No.", x);},
-        (x) {writeln("error! state No.", x, "\n");},
-        { writeln("shift"); }
-    );
-    assert (parser1.parse([a, b, a]) == 1);     // error
-    assert (parser1.parse([b]) == 0);           // accept
-    assert (parser1.parse!(Symbol[])([]) == 0); // accept
-}
-</source>
-
-You first have to define a grammar using <code>GrammarInfo</code>. This class is necessary for calculating LR tables.
-
-Function <code>injectParser!( /* grammars... */ ).parse</code> takes any <code>InputRange</code> of <code>Symbol</code> type.
-
-'''Code Example 2'''
-<source lang="d">
-import comp_d;
-import std.stdio: writeln;
-void main() {
-    alias grammar2 = defineGrammar!(`
-        S :
-        @one_step
-            S l S r,
-        @empty
-            empty,
-        ;
+    // define grammar by DSL. ':' and '>', '|' and ',' can be used like the following:
+    alias grammar = defineGrammar!(`
+        Expr >  Term Expr_ |
+                ;
+        Expr_:  add Term Expr_ |
+                empty |
+                ;
+        Term >  Factor Term_ |
+                ;
+        Term_:  mul Factor Term_,
+                empty,
+                ;
+        Factor: digit,
+                lPar Expr rPar,
+                ;
     `);
-    static const left = grammar2.numberOf("l"), right = grammar2.numberOf("r");
+    // grammar symbols can be used in the source code
+    mixin("enum : Symbol { " ~ grammar.tokenDeclarations ~ "}");
     
-    alias parser2 = injectParser!(grammar2.grammar_info, "SLR");
-    static assert (parser2.parse([left, left, right, left, right, right]) == 0);    // accept
-    static assert (parser2.parse([left, left, right, left, right]) == 1);           // error
-    static assert (parser2.parse([right, left]) == 1);                              // error
-    static assert (parser2.parse!(Symbol[])([]) == 0);                              // accept
-    
-    int pair_num;
-    alias parser2_2 = injectParser!(grammar2.grammar_info, "SLR",
-        { /* accept */ },
-        (x) { if (grammar2.labelOf(x) == "one_step") {pair_num++;} },  // reduce
-        (x) { /* error */ }
-    );
-    parser2_2.parse([left, left, right, left, left, left, right, right, right, right]);
-    assert (pair_num == 5);
+    alias parser = injectParser!(grammar.grammar_info, "SLR");
+    static assert ( parser([digit, add, digit, mul, lPar, digit, add, digit, rPar]) );    // accept
+    static assert (!parser([lPar, lPar, digit, add, digit, rPar, add, digit]) );          // error
 }
 </source>
 
-You can also use <code>defineGrammar</code> template to define grammar by the BNF-like DSL. [[DSL|More...]]
+Function <code>injectParser!( /****/ )!(Range)(Range input)</code> can take any <code>InputRange</code> of <code>Symbol</code> type.
 
 As well as calculating LR table, parsing can also be done at the compile time. 
 
@@ -85,7 +54,7 @@ Sometimes <code>injectParser</code> template gives you a message: "Conflicting o
 
 Then you can use <code>showSLRtableInfo(GrammarInfo)</code> to see where the conflicting occurs.
 
-'''Code Example 3''':
+'''Code Example 2''':
 <source lang="d">
 import comp_d;
 import std.stdio: writeln;
