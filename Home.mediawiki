@@ -158,4 +158,4 @@ void main() {
 *[[tableInfo|SLRtableInfo]] / [[tableInfo|LALRtableInfo]] / [[tableInfo|LRtableInfo]] (function)
 ; parser
 * [[Parser]] (template)
-* [[Parser]]
+* [[TreeGenerator]] (template)
