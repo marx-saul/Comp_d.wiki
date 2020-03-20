@@ -1,0 +1,42 @@
+By template <code>defineGrammar</code>, you can define a grammar by a simple DSL.
+
+== Specification ==
+<source lang="">
+ StartSymbol:
+     @label1 your_token1 your_token2 YourSymbol2 ,
+             your_token3 YourSymbol3 |
+     @label2 empty
+ ;
+ YourSymbol2 >
+     @label3 your_token3,
+ ;
+ YourSymbol3:
+     your_token4 |
+     empty |
+ ;
+</source>
+
+To declare productions with the same symbol as its left hand sides, write the left hand side symbol followed by ':' or '>' and sequences separated by ',' or '|'. At the end of the productions you have to write ';'.
+
+You do not need to specify which are tokens. They will automatically be collected.
+
+A sequence on the right hand side must be in the same line. This prevents you from forgetting ',' or '|'.
+
+Symbols must start from an alphabet and consist of alphabets or digits.
+
+<code>empty</code> stands for the empty sequence ε.
+
+Before each sequence on the right hand side, you can declare a label (of the form <code>@your_label_name</code>). Each entry of [[LRtableInfo]] and [[LRtable]] have the type of actions (accept, error, shift, reduce) and a number "num". For example, reduce-6 means reducing by the 6-th production. If you label it, you can replace 6 by the label name:  <code>defineGrammar!(/****/).labelOf(6) = "your_label_name"</code> See also [https://github.com/marx-saul/Comp_d/blob/master/example/source/expression.d expression.d]
+
+== Functions ==
+*<code>Symbol numberOf(const string s)</code>
+Returns the 'Symbol' type of the symbol 's'.
+
+*<code>string tokenDeclarations() @property</code>
+Returns <code>"your_token1 = numberOf("your_token1"), your_tokens2 = numberOf("your_token2"), /*** and so on ***/"</code> for each terminal symbols in the token.
+
+This can be used like:
+<source lang="d">mixin("enum Token : Symbol { " ~ tokenDeclarations ~ " } ");</source>
+
+*<code>string labelOf(const size_t index)</code>
+Returns the label of the 'index'-th production. If label is not declared, it returns the string of 'index'.
